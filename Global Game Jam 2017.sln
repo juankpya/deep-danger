@@ -1,0 +1,32 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2015
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Global Game Jam 2017.CSharp.Plugins", "Global Game Jam 2017.CSharp.Plugins.csproj", "{712E1963-F813-27AF-0727-82DB99FAD94B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Global Game Jam 2017.CSharp", "Global Game Jam 2017.CSharp.csproj", "{D50E0254-6DA5-1F09-EEE5-A3ABF00F24DC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Global Game Jam 2017.CSharp.Editor", "Global Game Jam 2017.CSharp.Editor.csproj", "{865C7454-0320-FE5F-8657-4A70C853508F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{712E1963-F813-27AF-0727-82DB99FAD94B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{712E1963-F813-27AF-0727-82DB99FAD94B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{712E1963-F813-27AF-0727-82DB99FAD94B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{712E1963-F813-27AF-0727-82DB99FAD94B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D50E0254-6DA5-1F09-EEE5-A3ABF00F24DC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D50E0254-6DA5-1F09-EEE5-A3ABF00F24DC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D50E0254-6DA5-1F09-EEE5-A3ABF00F24DC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D50E0254-6DA5-1F09-EEE5-A3ABF00F24DC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{865C7454-0320-FE5F-8657-4A70C853508F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{865C7454-0320-FE5F-8657-4A70C853508F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{865C7454-0320-FE5F-8657-4A70C853508F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{865C7454-0320-FE5F-8657-4A70C853508F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
