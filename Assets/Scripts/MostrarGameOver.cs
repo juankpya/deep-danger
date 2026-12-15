@@ -1,25 +1,17 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 
+// Port 2026: el AudioSource se crea una sola vez.
 public class MostrarGameOver : MonoBehaviour {
     private int contador = 0;
     public Animator aparecerGameOver;
     public AudioClip GameOver;
     AudioSource audio_ref;
-    // Use this for initialization
-    void Start () {
-	
-	}
-	
-	// Update is called once per frame
-	void Update () {
-	
-	}
+
     void mostrar()
     {
         if (contador == 0)
         {
-            audio_ref = gameObject.AddComponent<AudioSource>();
             playSound(GameOver);
             contador++;
             aparecerGameOver.SetBool("aparecer", true);
@@ -28,6 +20,7 @@ public class MostrarGameOver : MonoBehaviour {
     }
     void playSound(AudioClip clip)
     {
+        if (audio_ref == null) audio_ref = gameObject.AddComponent<AudioSource>();
         audio_ref.PlayOneShot(clip);
     }
 }

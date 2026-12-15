@@ -1,7 +1,13 @@
-﻿using UnityEngine;
-using System.Collections;
-using UnityStandardAssets.CrossPlatformInput;
+using UnityEngine;
 
+// Submarino del jugador. Cambios del port 2026 (los campos de la jam no cambian, para no romper el prefab):
+//  - Un solo jugador: en la jam una persona movia y disparaba y otra lanzaba el sonar con Q.
+//    Ahora hay un pulso de sonar automatico cada pocos segundos y teclas alternativas
+//    (WASD + J/K) para jugar con las dos manos.
+//  - 3 s de invulnerabilidad al empezar (el submarino parpadea): antes un enemigo invisible
+//    embestia al jugador a los 2-4 s de empezar.
+//  - Tras morir ya no se puede disparar.
+//  - Sin dependencia de CrossPlatformInput (Standard Assets antiguos, no compilan en Unity 6).
 public class PlayerController : MonoBehaviour
 {
     public GameObject Wave;
@@ -31,134 +37,169 @@ public class PlayerController : MonoBehaviour
     public Sprite red;
     public GameObject Sonar;
 
+    // Port 2026: modo un jugador.
+    public float invulnerabilidadInicial = 3f;
+    public bool sonarAutomatico = true;
+    public float intervaloSonarAutomatico = 4f;
+    [Range(0f, 1f)] public float volumenSonarAutomatico = 0.4f;
+
     Transform _transform;
     Rigidbody2D _rigidbody;
     Animator animator_ref;
-    
+    SpriteRenderer _sprite;
+    AudioSource _audio;
+    float _inicio;
+    float _proximoDisparo;
+    float _proximoSonarAuto;
+    bool _muerto;
 
-    /*float xmin = -5;
-    float xmax = 5;
-    float ymin = -5;
-    float ymax = 5;*/
-
-    void OnTriggerEnter2D(Collider2D collider)
+    public bool Invulnerable
     {
-        /*Projectile missile = collider.gameObject.GetComponent<Projectile>();
-               if (missile)
-        {
-            health -= missile.GetDamage();
-            missile.Hit();
-                       if (health <= 0)
-            {
-                Die();
-                           }
-                   }*/
+        get { return Time.time - _inicio < invulnerabilidadInicial; }
+    }
 
-        if (collider.gameObject.CompareTag("Hazard"))
-        {
-            FreezeMotion();
-            animator_ref = GetComponent<Animator>();
-            this.GetComponent<AudioSource>().PlayOneShot(Explosion);
-            animator_ref.SetTrigger("Muerte");
-        }
-           }
-	
-	void Die()
-    {   
-        Destroy(gameObject);
-           }
-	
+    static bool TeclaDisparo()
+    {
+        return Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.J);
+    }
+
+    static bool TeclaSonar()
+    {
+        return Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.K);
+    }
+
     void Awake()
     {
         _transform = GetComponent<Transform>();
         _rigidbody = GetComponent<Rigidbody2D>();
+        _sprite = GetComponent<SpriteRenderer>();
+        _audio = GetComponent<AudioSource>();
         if (_rigidbody == null) // if Rigidbody is missing
             Debug.LogError("Rigidbody2D component missing from this gameobject");
+    }
 
+    void Start()
+    {
+        _inicio = Time.time;
+        _proximoSonarAuto = Time.time + 0.3f; // primer pulso nada mas empezar
+    }
+
+    void OnTriggerEnter2D(Collider2D collider)
+    {
+        ComprobarPeligro(collider);
+    }
+
+    // Si al acabar la invulnerabilidad sigue tocando un peligro, tambien cuenta.
+    void OnTriggerStay2D(Collider2D collider)
+    {
+        ComprobarPeligro(collider);
+    }
+
+    void ComprobarPeligro(Collider2D collider)
+    {
+        if (_muerto || Invulnerable) return;
+        if (!collider.gameObject.CompareTag("Hazard")) return;
+
+        _muerto = true;
+        FreezeMotion();
+        animator_ref = GetComponent<Animator>();
+        if (_audio != null) _audio.PlayOneShot(Explosion);
+        if (animator_ref != null) animator_ref.SetTrigger("Muerte");
+    }
+
+	void Die()
+    {
+        Destroy(gameObject);
     }
 
     void Fire()
     {
+        if (!playerCanMove) return;
         if (beam == null)
         {
-            this.GetComponent<AudioSource>().PlayOneShot(Disparo_Misil);
+            if (_audio != null) _audio.PlayOneShot(Disparo_Misil);
             Vector3 offset = new Vector3(1, 0, 0);
             beam = Instantiate(laser, transform.position + offset, Quaternion.identity) as GameObject;
-            beam.GetComponent<Rigidbody2D>().velocity = new Vector3(projectileSpeed, 0, 0);
+            beam.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(projectileSpeed, 0);
         }
-           }
-    void ShootWaves()
+    }
+
+    void ShootWaves(float volumen)
     {
-        this.GetComponent<AudioSource>().PlayOneShot(Disparo_Sonda);
+        if (_audio != null) _audio.PlayOneShot(Disparo_Sonda, volumen);
         Vector3 offset = new Vector3(1, 0, 0);
         GameObject Onda = Instantiate(Wave, transform.position + offset, Quaternion.identity) as GameObject;
-        Onda.GetComponent<Rigidbody2D>().velocity = new Vector3(projectileSpeed, 0, 0);
+        Onda.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(projectileSpeed, 0);
     }
-    // Update is called once per frame
+
+    void CambiarSonar(Sprite s)
+    {
+        if (Sonar != null) Sonar.GetComponent<SpriteRenderer>().sprite = s;
+    }
+
     void Update () {
-        if (beam == null)
+        if (Recarga != null)
+            Recarga.GetComponent<SpriteRenderer>().sprite = beam == null ? torpedoDesactivado : torpedoActivado;
+
+        // Parpadeo mientras dura la invulnerabilidad inicial.
+        if (_sprite != null)
         {
-            Recarga.GetComponent<SpriteRenderer>().sprite = torpedoDesactivado;
-        }else
-        {
-            Recarga.GetComponent<SpriteRenderer>().sprite = torpedoActivado;
+            var c = _sprite.color;
+            c.a = (Invulnerable && !_muerto && Mathf.FloorToInt(Time.time * 10f) % 2 == 0) ? 0.35f : 1f;
+            _sprite.color = c;
         }
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            InvokeRepeating("Fire", 0.0001f, projectileRepeatRate);
-                   }
-               if (Input.GetKeyUp(KeyCode.Space))
-        {
-            CancelInvoke("Fire");
-                  }
-        if (playerCanMove)
-        {
-            _vx = CrossPlatformInputManager.GetAxisRaw("Horizontal");
-            _vy = CrossPlatformInputManager.GetAxisRaw("Vertical");
-            _rigidbody.velocity = new Vector2(_vx * speed, _vy * speed);
 
+        if (!playerCanMove) return;
 
-            timeLeft -= Time.deltaTime;
-            if (municion == 3 && timeLeft <= 0)
+        if (TeclaDisparo() && Time.time >= _proximoDisparo)
+        {
+            Fire();
+            _proximoDisparo = Time.time + projectileRepeatRate;
+        }
+
+        _vx = Input.GetAxisRaw("Horizontal");
+        _vy = Input.GetAxisRaw("Vertical");
+        _rigidbody.linearVelocity = new Vector2(_vx * speed, _vy * speed);
+
+        timeLeft -= Time.deltaTime;
+        if (municion == 3 && timeLeft <= 0)
+        {
+            CambiarSonar(green);
+        }
+
+        if (TeclaSonar() && timeLeft <= 0)
+        {
+            ShootWaves(1f);
+            municion--;
+            if (municion == 2)
             {
-                Sonar.GetComponent<SpriteRenderer>().sprite = green;
+                CambiarSonar(yellow);
             }
-
-            if (Input.GetKeyDown(KeyCode.Q) && timeLeft <= 0)
+            if (municion == 1)
             {
-                Invoke("ShootWaves", 0.0001f);
-                municion--;
-                if (municion == 2)
-                {
-                    Sonar.GetComponent<SpriteRenderer>().sprite = yellow;
-                }
-                if (municion == 1)
-                {
-                    Sonar.GetComponent<SpriteRenderer>().sprite = orange;
-                }
-                if (municion == 0)
-                {
-                    Sonar.GetComponent<SpriteRenderer>().sprite = red;
-                    timeLeft = countdown;
-
-
-                    municion = 3;
-                }
-
+                CambiarSonar(orange);
             }
-            if (Input.GetKeyUp(KeyCode.Q))
+            if (municion == 0)
             {
-                CancelInvoke("ShootWaves");
+                CambiarSonar(red);
+                timeLeft = countdown;
+                municion = 3;
             }
         }
-     
+
+        // Sonar automatico: no gasta cargas del sonar manual.
+        if (sonarAutomatico && Time.time >= _proximoSonarAuto)
+        {
+            ShootWaves(volumenSonarAutomatico);
+            _proximoSonarAuto = Time.time + intervaloSonarAutomatico;
+        }
     }
 
     void FreezeMotion()
     {
         playerCanMove = false;
-        _rigidbody.isKinematic = true;
+        _rigidbody.linearVelocity = Vector2.zero;
+        _rigidbody.bodyType = RigidbodyType2D.Kinematic;
     }
 
 }
-

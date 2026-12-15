@@ -1,6 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 
+// No se usa en ninguna escena de la jam. Port 2026: los limites se calculan respecto a la
+// camara en cada fotograma, porque la camara avanza sola y la formacion se quedaba atras.
 public class EnemySpawner : MonoBehaviour {
 
     public Object enemyPrefab;
@@ -12,13 +14,7 @@ public class EnemySpawner : MonoBehaviour {
     private float xmin;
 
 
-    // Use this for initialization
     void Start () {
-        float distanceToCamera = transform.position.z - Camera.main.transform.position.z;
-        Vector3 leftBoundary = Camera.main.ViewportToWorldPoint(new Vector3(0, 0, distanceToCamera));
-        Vector3 rightEdge = Camera.main.ViewportToWorldPoint(new Vector3(1, 0, distanceToCamera));
-        xmax = rightEdge.x;
-        xmin = leftBoundary.x;
         foreach (Transform child in transform)
         {
             //Crea un game object del prefab puesto en public y lo hace hijo del gameobject en el que esta este script
@@ -26,12 +22,23 @@ public class EnemySpawner : MonoBehaviour {
             Enemy.transform.parent = child;
         }
 	}
+
+    void CalcularLimites()
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        float distanceToCamera = transform.position.z - cam.transform.position.z;
+        xmin = cam.ViewportToWorldPoint(new Vector3(0, 0, distanceToCamera)).x;
+        xmax = cam.ViewportToWorldPoint(new Vector3(1, 0, distanceToCamera)).x;
+    }
+
 	public void OnDrawGizmos()
     {
         Gizmos.DrawWireCube(transform.position,new Vector3(width,height,0));
     }
-	// Update is called once per frame
+
 	void Update () {
+        CalcularLimites();
         if (movingRight)
         {
             transform.position += Vector3.right * speed * Time.deltaTime;

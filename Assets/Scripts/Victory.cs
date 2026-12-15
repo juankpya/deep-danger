@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
-using System.Collections;
 
+// Port 2026: solo se activa una vez, ignora torpedos y enemigos y crea el AudioSource una sola vez.
 public class Victory : MonoBehaviour {
 
     private int contador = 0;
@@ -11,14 +11,10 @@ public class Victory : MonoBehaviour {
 
     void OnTriggerEnter2D(Collider2D collider)
     {
-
-        audio_ref = gameObject.AddComponent<AudioSource>();
-        playSound(Victoria);
+        if (contador > 0 || !VictoryFilter.Cuenta(collider)) return;
+        if (audio_ref == null) audio_ref = gameObject.AddComponent<AudioSource>();
+        audio_ref.PlayOneShot(Victoria);
         contador++;
         aparecerVictory.SetBool("aparecerVic", true);
-    }
-    void playSound(AudioClip clip)
-    {
-        audio_ref.PlayOneShot(clip);
     }
 }

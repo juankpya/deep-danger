@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 
+// Port 2026: el AudioSource se crea una sola vez (antes se anadia uno nuevo en cada impacto).
 public class Mina : MonoBehaviour
 {
     public float health = 150f;
@@ -12,7 +13,6 @@ public class Mina : MonoBehaviour
         Projectile missile = collision.gameObject.GetComponent<Projectile>();
         if (missile)
         {
-            audio_ref = gameObject.AddComponent<AudioSource>();
             playSound(Explosion);
             health -= missile.GetDamage();
             missile.Hit();
@@ -24,7 +24,7 @@ public class Mina : MonoBehaviour
     }
     void playSound(AudioClip clip)
     {
+        if (audio_ref == null) audio_ref = gameObject.AddComponent<AudioSource>();
         audio_ref.PlayOneShot(clip);
     }
 }
-

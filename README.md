@@ -1,5 +1,7 @@
 # Deep Danger — Global Game Jam 2017
 
+> **Rama `port-web`:** port del juego original para jugarlo en el navegador y en solitario, hecho por Juan Carlos (juank) con ayuda de IA. Qué cambia, cómo compilarlo y los agradecimientos al equipo están en [PORT.md](PORT.md). El código original sin tocar está en la rama `original-ggj`.
+
 Juego hecho en 48 horas en la **Global Game Jam 2017** (20–22 de enero de 2017), en la sede **Game Jam ODB** de Córdoba (coSfera, Av. de Cervantes 6).
 
 > Travel the deep sea to reach your base in a little yellow submarine. Play as the captain or the marine and work together with a friend to control the submarine! Be careful, the obstacles, traps and...
