@@ -55,9 +55,9 @@ Los valores se cambian en los campos nuevos del componente `PlayerController`: `
 
 ## Cómo compilar
 
-1. Instalar **Unity Hub** y **Unity 6 LTS** con el módulo **Web Build Support**.
-2. Abrir esta carpeta con Unity 6 y aceptar la actualización del proyecto. Conviene hacerlo sobre la rama `port-web` y revisar los cambios antes de hacer commit.
-3. Menú **Port → 1. Configurar escenas y opciones Web** y después **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web`.
+1. Instalar **Unity Hub** y **Unity 6** con el módulo **Web Build Support** (probado con 6000.7.0f1).
+2. Abrir esta carpeta con Unity 6 en la rama `port-web`. La actualización del proyecto ya está hecha y subida.
+3. Menú **Port → 1. Configurar escenas y opciones Web** y después **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web` (unos 20 MB, con la música ya comprimida).
 
 También se puede compilar sin abrir el editor:
 
@@ -65,10 +65,18 @@ También se puede compilar sin abrir el editor:
 & "C:\Program Files\Unity\Hub\Editor\<versión>\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod PortSetup.CompilarWeb -logFile build-web.log
 ```
 
+Para probarlo en local hay que servir `Builds/Web` por HTTP, por ejemplo con `python -m http.server 8081 --bind 127.0.0.1 --directory Builds/Web`.
+
 La opción **Port → 2** reescribe en texto las escenas y prefabs, que en la jam se guardaron en binario.
+
+## Qué se ha probado (2026-12-16)
+
+Build Web local en el navegador integrado (Chromium): pantalla de clic, menú (nota del port visible y botón de salir oculto), *Instructions* con el panel de controles, *Credits*, empezar con START o con cualquier tecla, movimiento, torpedo, sonar automático que revela al enemigo, invulnerabilidad inicial, Game Over y vuelta al menú.
+
+Al actualizar, el EventSystem de las escenas perdió la referencia a un script y los botones no respondían; ahora se repara al cargar cada escena.
 
 ## Qué no está comprobado
 
-- **Nada de esto se ha compilado ni jugado todavía.** Se escribió sin Unity instalado.
-- Falta probar que el modo un jugador sea divertido y no demasiado fácil. Tampoco se sabe si el panel de controles tapa algún botón de la pantalla de instrucciones.
-- La música (`MUSICA_FINAL.wav`, 53 MB) se comprime al compilar, pero conviene revisar cuánto pesa la descarga final.
+- Que el modo un jugador sea divertido y no demasiado fácil: solo se ha jugado unos minutos.
+- Llegar a la victoria.
+- Firefox, Safari y móviles.
