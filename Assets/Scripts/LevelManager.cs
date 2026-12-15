@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -39,7 +39,7 @@ public class LevelManager : MonoBehaviour {
 
 	static void OcultarBotonesSalir ()
 	{
-		foreach (var boton in FindObjectsByType<Button> (FindObjectsSortMode.None))
+		foreach (var boton in FindObjectsByType<Button> ())
 		{
 			for (int i = 0; i < boton.onClick.GetPersistentEventCount (); i++)
 			{

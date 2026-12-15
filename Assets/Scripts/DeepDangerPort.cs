@@ -49,6 +49,22 @@ public class DeepDangerPort : MonoBehaviour
     void AlCargarEscena(Scene escena, LoadSceneMode modo)
     {
         if (!Desbloqueado) AudioListener.pause = true;
+        RepararEventSystem();
+    }
+
+    // Al actualizar desde Unity 5.4 el EventSystem de las escenas (guardadas en binario) pierde
+    // la referencia a uno de sus scripts y los botones dejan de responder. Se rehace al cargar.
+    static void RepararEventSystem()
+    {
+        var es = FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>();
+        if (es == null)
+        {
+            var viejo = GameObject.Find("EventSystem");
+            var go = viejo != null ? viejo : new GameObject("EventSystem");
+            es = go.AddComponent<UnityEngine.EventSystems.EventSystem>();
+        }
+        if (es.GetComponent<UnityEngine.EventSystems.BaseInputModule>() == null)
+            es.gameObject.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
     }
 
     static bool TeclaDeTecladoPulsada()
