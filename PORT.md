@@ -30,6 +30,7 @@ Además:
 - **Lo revelado dura más:** sigue visible 1,5 s después de que pase la onda.
 - **Inicio protegido:** el submarino es invulnerable durante los 3 primeros segundos y parpadea mientras tanto.
 - **Ayuda en pantalla:** los controles se muestran en la pantalla de instrucciones y durante los primeros segundos de partida.
+- **Sonido:** botón *Sonido: SÍ / NO* arriba a la derecha en todas las pantallas, o la tecla `M` (que no cuenta como «Press Any Key»). Se recuerda entre partidas.
 
 Los valores se cambian en los campos nuevos del componente `PlayerController`: `invulnerabilidadInicial`, `sonarAutomatico`, `intervaloSonarAutomatico` y `volumenSonarAutomatico`.
 
@@ -46,6 +47,7 @@ Los valores se cambian en los campos nuevos del componente `PlayerController`: `
 | Se podía disparar después de morir. | `Fire()` comprueba si el jugador sigue vivo. |
 | `Mina`, `MostrarGameOver` y `Victory` añadían un `AudioSource` nuevo en cada llamada. | Se crea una sola vez. |
 | `EnemySpawner` calculaba los límites con la posición inicial de la cámara. | Los calcula en cada fotograma (no se usa en ninguna escena). |
+| En Unity 6 faltaban retratos del equipo en los créditos: retratos y fondo son sprites con la misma capa, orden y profundidad, y el orden de dibujo ya no está garantizado. | Los sprites que ocupan toda la pantalla se mandan detrás al cargar cada escena (salvo la partida). |
 
 ## Quitado
 
@@ -80,3 +82,4 @@ Al actualizar, el EventSystem de las escenas perdió la referencia a un script y
 - Que el modo un jugador sea divertido y no demasiado fácil: solo se ha jugado unos minutos.
 - Llegar a la victoria.
 - Firefox, Safari y móviles.
+- Que el botón de sonido silencie de verdad: cambia y se recuerda, pero no se ha podido escuchar.
