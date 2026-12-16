@@ -57,7 +57,7 @@ Los valores se cambian en los campos nuevos del componente `PlayerController`: `
 
 1. Instalar **Unity Hub** y **Unity 6** con el módulo **Web Build Support** (probado con 6000.7.0f1).
 2. Abrir esta carpeta con Unity 6 en la rama `port-web`. La actualización del proyecto ya está hecha y subida.
-3. Menú **Port → 1. Configurar escenas y opciones Web** y después **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web` (unos 20 MB, con la música ya comprimida).
+3. Menú **Port → 1. Configurar escenas y opciones Web** y después **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web` (unos 17 MB, con la música ya comprimida).
 
 También se puede compilar sin abrir el editor:
 
